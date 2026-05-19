@@ -1,9 +1,28 @@
-export default function Home() {
+import { redirect } from "next/navigation";
+import { createClient } from "../lib/supabase/server";
+import { signOut } from "./action";
+
+export default async function Home() {
+  const supabase = await createClient(); 
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
     <main className="min-h-screen p-10">
-      <h1 className="text-4xl font-bold mb-6">
-        English Learning App
-      </h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-4xl font-bold">
+          English Learning App
+        </h1>
+
+        <form action={signOut}>
+          <button className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
+            Log out
+          </button>
+        </form>
+      </div>
 
       <div className="space-y-4">
         <div className="border p-4 rounded-xl">
@@ -21,5 +40,5 @@ export default function Home() {
         </div>
       </div>
     </main>
-  )
+  );
 }
