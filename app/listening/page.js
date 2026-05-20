@@ -123,7 +123,12 @@ export default function ListeningPage() {
               videoId={videoId}
               onReady={onPlayerReady}
               onStateChange={onStateChange}
-              opts={{ width: '100%', height: '280', playerVars: { autoplay: 0 } }}
+              opts={{ width: '100%', height: '280',
+                playerVars: { 
+                  autoplay: 0,
+                  origin:'http://localhost:3000' 
+                } 
+              }}
             />
             {loading && (
               <p className="text-sm text-gray-400 mt-3 text-center">
