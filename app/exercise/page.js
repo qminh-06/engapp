@@ -1,8 +1,9 @@
 'use client';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 
-export default function ExercisePage() {
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+
+function ExerciseContent() {
   const params = useSearchParams();
   const router = useRouter();
   const [segments, setSegments] = useState([]);
@@ -26,6 +27,7 @@ export default function ExercisePage() {
       </button>
 
       <h1 className="text-2xl font-semibold mb-2">Luyện nghe</h1>
+
       <p className="text-sm text-gray-400 mb-8">
         {segments.length} câu · {Math.round(duration)} giây
       </p>
@@ -36,11 +38,22 @@ export default function ExercisePage() {
 
       <div className="mt-6 flex flex-col gap-2">
         {segments.map((seg, i) => (
-          <p key={i} className="text-sm text-gray-600 py-1 border-b border-gray-100">
+          <p
+            key={i}
+            className="text-sm text-gray-600 py-1 border-b border-gray-100"
+          >
             {seg.text}
           </p>
         ))}
       </div>
     </div>
+  );
+}
+
+export default function ExercisePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ExerciseContent />
+    </Suspense>
   );
 }
