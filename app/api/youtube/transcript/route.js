@@ -1,4 +1,4 @@
-import { YoutubeTranscript } from 'youtube-transcript';
+import { Innertube } from 'youtubei.js';
 
 export async function POST(request) {
   const { url } = await request.json();
@@ -9,18 +9,14 @@ export async function POST(request) {
   }
 
   try {
-    const transcript = await YoutubeTranscript.fetchTranscript(videoId, {
-      lang: 'en',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept-Language': 'en-US,en;q=0.9',
-      }
-    });
+    const yt = await Innertube.create({ retrieve_player: false });
+    const info = await yt.getInfo(videoId);
+    const transcriptData = await info.getTranscript();
 
-    const segments = transcript.map(item => ({
-      text: item.text,
-      start: item.offset / 1000,
-      duration: item.duration / 1000
+    const segments = transcriptData.transcript.content.body.initial_segments.map(seg => ({
+      text: seg.snippet.text,
+      start: seg.start_ms / 1000,
+      duration: (seg.end_ms - seg.start_ms) / 1000
     }));
 
     return Response.json({ segments });
