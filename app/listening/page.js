@@ -96,7 +96,7 @@ export default function ListeningPage() {
         ← Back
       </button>
 
-      <h1 className="text-2xl font-semibold mb-6">Luyện nghe</h1>
+      <h1 className="text-2xl font-semibold mb-6">Luyện nghe với link https://www.youtube.com/watch?v=Ed1vJvwbw4Y&t=469s</h1>
 
       {/* Input URL */}
       <div className="flex gap-3 mb-6">
