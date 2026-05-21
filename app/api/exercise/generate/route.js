@@ -94,7 +94,23 @@ INSTRUCTIONS:
       );
     }
 
-    return Response.json({ exercise });
+    const parsed = JSON.parse(cleaned);
+
+    const sentences = parsed.map(item => {
+    const parts = item.blanked_text.split('___');
+
+    return {
+        before: parts[0] || '',
+        answer: item.answer,
+        after: parts[1] || '',
+    };
+    });
+
+    return Response.json({
+    exercise: {
+        sentences,
+    },
+    });
   } catch (err) {
     console.error('Gemini error:', err);
 
