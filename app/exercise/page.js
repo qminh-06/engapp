@@ -1,10 +1,12 @@
 'use client';
+import { Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import YouTube from 'react-youtube';
 import GapFill from '@/components/GapFill';
 
-export default function ExercisePage() {
+// Tách phần dùng useSearchParams ra component riêng
+function ExerciseContent() {
   const params = useSearchParams();
   const router = useRouter();
 
@@ -14,7 +16,6 @@ export default function ExercisePage() {
 
   const [segments, setSegments] = useState([]);
   const [exercise, setExercise] = useState(null);
-  const [lessonId, setLessonId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -30,7 +31,6 @@ export default function ExercisePage() {
   async function generateExercise(segs) {
     setLoading(true);
 
-    // Tạo bài tập
     const genRes = await fetch('/api/exercise/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -42,28 +42,13 @@ export default function ExercisePage() {
 
     setExercise(genData.exercise);
 
-    // Lưu vào Supabase
-    const saveRes = await fetch('/api/lesson/save', {
+    await fetch('/api/lesson/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        videoId,
-        start,
-        duration,
-        segments: segs,
-        exercise: genData.exercise,
-      }),
+      body: JSON.stringify({ videoId, start, duration, segments: segs, exercise: genData.exercise }),
     });
 
-    const saveData = await saveRes.json();
-    if (saveRes.ok) setLessonId(saveData.lessonId);
-
     setLoading(false);
-  }
-
-  function handleComplete({ score, total }) {
-    console.log(`Hoàn thành: ${score}/${total}`);
-    // Ngày 9: lưu session result vào Supabase ở đây
   }
 
   return (
@@ -81,11 +66,7 @@ export default function ExercisePage() {
           opts={{
             width: '100%',
             height: '200',
-            playerVars: {
-              start: Math.floor(start),
-              autoplay: 0,
-              playsinline: 1,
-            },
+            playerVars: { start: Math.floor(start), autoplay: 0, playsinline: 1 },
           }}
         />
       </div>
@@ -97,13 +78,24 @@ export default function ExercisePage() {
         </div>
       )}
 
-      {error && (
-        <p className="text-red-500 text-sm text-center py-8">{error}</p>
-      )}
+      {error && <p className="text-red-500 text-sm text-center py-8">{error}</p>}
 
       {exercise && !loading && (
-        <GapFill exercise={exercise} onComplete={handleComplete} />
+        <GapFill exercise={exercise} onComplete={() => {}} />
       )}
     </div>
+  );
+}
+
+// Page wrap trong Suspense — đây là fix chính
+export default function ExercisePage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center py-24 text-gray-400 text-sm">
+        Đang tải...
+      </div>
+    }>
+      <ExerciseContent />
+    </Suspense>
   );
 }
