@@ -32,30 +32,28 @@ Split the transcript into natural sentences. For sentences with no blank, still 
 { "before": "full sentence text", "answer": null, "after": "" }`;
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1500,
-        messages: [{ role: 'user', content: prompt }],
-      }),
-    });
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.3 },
+        }),
+      }
+    );
 
     const data = await res.json();
-    const raw = data.content[0].text;
+    console.log('=== Gemini raw ===', JSON.stringify(data));
 
-    // Bóc JSON ra khỏi markdown nếu Claude vẫn bọc backtick
+    const raw = data.candidates[0].content.parts[0].text;
     const cleaned = raw.replace(/```json|```/g, '').trim();
     const exercise = JSON.parse(cleaned);
 
     return Response.json({ exercise });
   } catch (err) {
-    console.error('Claude error:', err);
+    console.error('Gemini error:', err);
     return Response.json({ error: 'Không tạo được bài tập' }, { status: 500 });
   }
 }
