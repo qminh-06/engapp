@@ -95,18 +95,15 @@ INSTRUCTIONS:
     }
     const parsed = JSON.parse(cleaned);
 
-    // Gemini có thể trả array hoặc object
     const items = Array.isArray(parsed)
     ? parsed
-    : parsed.sentences || [];
+    : parsed.exercise || [];
 
     const sentences = items.map(item => {
-    const parts = (item.blanked_text || '').split('___');
-
     return {
-        before: parts[0] || '',
-        answer: item.answer || '',
-        after: parts[1] || '',
+        before: item.text_before_gap || '',
+        answer: item.gap || '',
+        after: item.text_after_gap || '',
     };
     });
 
