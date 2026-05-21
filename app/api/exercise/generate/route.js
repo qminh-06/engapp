@@ -93,15 +93,19 @@ INSTRUCTIONS:
         { status: 500 }
       );
     }
-
     const parsed = JSON.parse(cleaned);
 
-    const sentences = parsed.map(item => {
-    const parts = item.blanked_text.split('___');
+    // Gemini có thể trả array hoặc object
+    const items = Array.isArray(parsed)
+    ? parsed
+    : parsed.sentences || [];
+
+    const sentences = items.map(item => {
+    const parts = (item.blanked_text || '').split('___');
 
     return {
         before: parts[0] || '',
-        answer: item.answer,
+        answer: item.answer || '',
         after: parts[1] || '',
     };
     });
