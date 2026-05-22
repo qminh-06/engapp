@@ -18,6 +18,23 @@ export default function ListeningPage() {
   const [chunks, setChunks] = useState([]);
   const [selectedChunk, setSelectedChunk] = useState(null);
 
+  useEffect(() => {
+    const savedVideoId = sessionStorage.getItem('listening_videoId');
+    if (!savedVideoId) return;
+
+    setUrl(sessionStorage.getItem('listening_url') || '');
+    setVideoId(savedVideoId);
+    setChunks(JSON.parse(sessionStorage.getItem('listening_chunks') || '[]'));
+    setSegments(JSON.parse(sessionStorage.getItem('listening_segments') || '[]'));
+    setSelectedChunk(JSON.parse(sessionStorage.getItem('listening_selectedChunk') || 'null'));
+
+    sessionStorage.removeItem('listening_url');
+    sessionStorage.removeItem('listening_videoId');
+    sessionStorage.removeItem('listening_chunks');
+    sessionStorage.removeItem('listening_segments');
+    sessionStorage.removeItem('listening_selectedChunk');
+  }, []);
+
   function parseVideoId(url) {
     const match = url.match(/(?:v=|youtu\.be\/)([^&\n?#]+)/);
     return match ? match[1] : null;
@@ -182,6 +199,14 @@ export default function ListeningPage() {
                       duration: selectedChunk.duration,
                     });
                     localStorage.setItem('chunk_segments', JSON.stringify(selectedChunk.segments));
+
+                    // Thêm 3 dòng này
+                    sessionStorage.setItem('listening_url', url);
+                    sessionStorage.setItem('listening_videoId', videoId);
+                    sessionStorage.setItem('listening_chunks', JSON.stringify(chunks));
+                    sessionStorage.setItem('listening_segments', JSON.stringify(segments));
+                    sessionStorage.setItem('listening_selectedChunk', JSON.stringify(selectedChunk));
+
                     router.push(`/exercise?${params.toString()}`);
                   }}
                   className="w-full bg-black text-white py-3 rounded-xl text-sm font-medium hover:bg-gray-800 transition-colors"
