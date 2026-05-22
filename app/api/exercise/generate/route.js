@@ -78,10 +78,10 @@ INSTRUCTIONS:
       .replace(/```/g, '')
       .trim();
 
-    let exercise;
+    let parsed;
 
     try {
-      exercise = JSON.parse(cleaned);
+      parsed = JSON.parse(cleaned);
     } catch (parseErr) {
       console.error('JSON parse error:', cleaned);
 
@@ -93,7 +93,6 @@ INSTRUCTIONS:
         { status: 500 }
       );
     }
-    const parsed = JSON.parse(cleaned);
 
     const items = Array.isArray(parsed)
     ? parsed
