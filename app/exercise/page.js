@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import YouTube from 'react-youtube';
 import GapFill from '@/components/GapFill';
 
-// Tách phần dùng useSearchParams ra component riêng
 function ExerciseContent() {
   const params = useSearchParams();
   const router = useRouter();
@@ -18,11 +17,11 @@ function ExerciseContent() {
   const [exercise, setExercise] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [lessonId, setLessonId] = useState(null);
 
   useEffect(() => {
     const stored = localStorage.getItem('chunk_segments');
     if (!stored) { setError('Không tìm thấy transcript'); setLoading(false); return; }
-
     const segs = JSON.parse(stored);
     setSegments(segs);
     generateExercise(segs);
@@ -42,11 +41,14 @@ function ExerciseContent() {
 
     setExercise(genData.exercise);
 
-    await fetch('/api/lesson/save', {
+    // Lưu lesson — lần này khai báo đúng biến saveRes
+    const saveRes = await fetch('/api/lesson/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ videoId, start, duration, segments: segs, exercise: genData.exercise }),
     });
+    const saveData = await saveRes.json();
+    if (saveRes.ok) setLessonId(saveData.lessonId);
 
     setLoading(false);
   }
@@ -80,14 +82,18 @@ function ExerciseContent() {
 
       {error && <p className="text-red-500 text-sm text-center py-8">{error}</p>}
 
+      {/* lessonId truyền đúng xuống GapFill */}
       {exercise && !loading && (
-        <GapFill exercise={exercise} onComplete={() => {}} />
+        <GapFill
+          exercise={exercise}
+          lessonId={lessonId}
+          onComplete={() => {}}
+        />
       )}
     </div>
   );
 }
 
-// Page wrap trong Suspense — đây là fix chính
 export default function ExercisePage() {
   return (
     <Suspense fallback={

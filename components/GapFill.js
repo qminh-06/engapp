@@ -1,37 +1,49 @@
 'use client';
 import { useState } from 'react';
 
-export default function GapFill({ exercise, onComplete }) {
+export default function GapFill({ exercise, lessonId, onComplete }) {
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState(null);
 
-  const blanks = exercise.sentences.filter(s => s.answer !== null);
+  const blanks = exercise.sentences
+    .map((s, i) => ({ ...s, sentenceIdx: i }))
+    .filter(s => s.answer !== null);
 
-  function handleChange(idx, value) {
-    setAnswers(prev => ({ ...prev, [idx]: value }));
+  const blankIndexMap = {};
+  blanks.forEach((b, i) => { blankIndexMap[b.sentenceIdx] = i; });
+
+  function handleChange(blankIdx, value) {
+    setAnswers(prev => ({ ...prev, [blankIdx]: value }));
   }
 
   function handleSubmit() {
     let correct = 0;
-    blanks.forEach((_, i) => {
-      const userAns = (answers[i] || '').trim().toLowerCase();
-      const correctAns = blanks[i].answer.trim().toLowerCase();
+    blanks.forEach((blank, i) => {
+      const userAns = (answers[i] || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const correctAns = blank.answer.trim().toLowerCase().replace(/\s+/g, ' ');
       if (userAns === correctAns) correct++;
     });
+
     setScore(correct);
     setSubmitted(true);
     onComplete?.({ score: correct, total: blanks.length });
+
+    if (lessonId) {
+      fetch('/api/session/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lessonId, score: correct, total: blanks.length }),
+      });
+    }
   }
 
   function getStatus(blankIdx) {
     if (!submitted) return 'idle';
-    const userAns = (answers[blankIdx] || '').trim().toLowerCase();
-    const correctAns = blanks[blankIdx].answer.trim().toLowerCase();
+    const userAns = (answers[blankIdx] || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const correctAns = blanks[blankIdx].answer.trim().toLowerCase().replace(/\s+/g, ' ');
     return userAns === correctAns ? 'correct' : 'wrong';
   }
-
-  let blankIdx = -1;
 
   return (
     <div>
@@ -45,19 +57,18 @@ export default function GapFill({ exercise, onComplete }) {
             );
           }
 
-          blankIdx++;
-          const currentBlank = blankIdx;
-          const status = getStatus(currentBlank);
+          const blankIdx = blankIndexMap[i];
+          const status = getStatus(blankIdx);
 
           return (
             <p key={i} className="text-sm text-gray-800 leading-relaxed">
               {sentence.before}{' '}
-              <span className="inline-flex flex-col items-start relative">
+              <span className="inline-flex flex-col items-start">
                 <input
                   type="text"
                   disabled={submitted}
-                  value={answers[currentBlank] || ''}
-                  onChange={e => handleChange(currentBlank, e.target.value)}
+                  value={answers[blankIdx] || ''}
+                  onChange={e => handleChange(blankIdx, e.target.value)}
                   style={{ width: `${Math.max(sentence.answer.length * 10, 60)}px` }}
                   className={`border-b-2 outline-none text-sm px-1 bg-transparent transition-colors ${
                     status === 'correct'
@@ -89,14 +100,10 @@ export default function GapFill({ exercise, onComplete }) {
         </button>
       ) : (
         <div className="border rounded-xl p-5 text-center">
-          <p className="text-3xl font-semibold mb-1">
-            {score}/{blanks.length}
-          </p>
+          <p className="text-3xl font-semibold mb-1">{score}/{blanks.length}</p>
           <p className="text-sm text-gray-400 mb-4">
-            {score === blanks.length
-              ? 'Hoàn hảo! 🎯'
-              : score >= blanks.length * 0.7
-              ? 'Tốt lắm!'
+            {score === blanks.length ? 'Hoàn hảo! 🎯'
+              : score >= blanks.length * 0.7 ? 'Tốt lắm!'
               : 'Cần ôn thêm nhé'}
           </p>
           <button
