@@ -24,17 +24,23 @@ export default async function Home() {
         </form>
       </div>
 
-      <div className="space-y-4">
-        <Link href="/listening">
-          <div className="border p-4 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
-            <h2 className="text-2xl font-semibold">🎧 Listening</h2>
-            <p>Practice with real audio</p>
+      <div className="flex flex-col gap-4 mt-8">
+        {/* card Listening */}
+        <Link href="/listening" className="flex items-center gap-4 p-6 border border-gray-200 rounded-2xl hover:border-gray-400 transition-colors">
+          <span className="text-2xl">🎧</span>
+          <div>
+            <p className="font-semibold text-gray-900">Listening</p>
+            <p className="text-sm text-gray-400 mt-0.5">Practice with real audio</p>
           </div>
         </Link>
 
-        <div className="border p-4 rounded-xl opacity-50 cursor-not-allowed">
-          <h2 className="text-2xl font-semibold">🗣️ Speaking</h2>
-          <p>Practice with real audio — coming soon</p>
+        {/* card Speaking — coming soon */}
+        <div className="flex items-center gap-4 p-6 border border-gray-100 rounded-2xl opacity-50 cursor-not-allowed">
+          <span className="text-2xl">🗣️</span>
+          <div>
+            <p className="font-semibold text-gray-400">Speaking</p>
+            <p className="text-sm text-gray-300 mt-0.5">Coming soon</p>
+          </div>
         </div>
       </div>
     </main>

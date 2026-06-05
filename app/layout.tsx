@@ -1,12 +1,15 @@
 import Link from 'next/link'
 import './globals.css'
 import React from 'react'
+import { Geist, Geist_Mono } from 'next/font/google';
+import './globals.css';
+import NavbarWrapper from '@/components/NavBarWrapper';
+
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {  return (
     <html lang="vi">
       <body>
         <div style={{ display: 'flex', minHeight: '100vh' }}>
-
           {/* Sidebar */}
           <nav style={{
             width: 200, padding: '1.5rem 1rem',
@@ -17,6 +20,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/dashboard" style={navStyle}>Dashboard</Link>
             <Link href="/listening" style={navStyle}>Luyện nghe</Link>
             <Link href="/vocabulary" style={navStyle}>Từ vựng</Link>
+            <NavbarWrapper />
+            {children}
           </nav>
 
           {/* Main content */}
