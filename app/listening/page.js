@@ -48,6 +48,8 @@ export default function ListeningPage() {
     setError('');
     setSegments([]);
     setVideoId(id);
+    setChunks([]);
+    setSelectedChunk(null);
 
     const res = await fetch('/api/youtube/transcript', {
       method: 'POST',
@@ -93,20 +95,27 @@ export default function ListeningPage() {
 
   useEffect(() => () => stopTracking(), []);
 
-  // Tính activeIndex trong chunk (local index)
   const chunkActiveIndex = selectedChunk
     ? selectedChunk.segments.findIndex((seg) => segments.indexOf(seg) === activeIndex)
     : -1;
 
+  function handleGoToExercise() {
+    const params = new URLSearchParams({
+      videoId,
+      start: selectedChunk.start,
+      duration: selectedChunk.duration,
+    });
+    localStorage.setItem('chunk_segments', JSON.stringify(selectedChunk.segments));
+    sessionStorage.setItem('listening_url', url);
+    sessionStorage.setItem('listening_videoId', videoId);
+    sessionStorage.setItem('listening_chunks', JSON.stringify(chunks));
+    sessionStorage.setItem('listening_segments', JSON.stringify(segments));
+    sessionStorage.setItem('listening_selectedChunk', JSON.stringify(selectedChunk));
+    router.push(`/exercise?${params.toString()}`);
+  }
+
   return (
     <div className="max-w-5xl mx-auto p-8">
-      <button
-        onClick={() => router.back()}
-        className="text-sm text-gray-400 hover:text-gray-600 flex items-center gap-1 mb-6"
-      >
-        ← Back
-      </button>
-
       <h1 className="text-2xl font-semibold mb-6">Luyện nghe</h1>
 
       <div className="flex gap-3 mb-6">
@@ -114,22 +123,27 @@ export default function ListeningPage() {
           type="text"
           value={url}
           onChange={e => setUrl(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && !loading && url && handleSubmit()}
           placeholder="Dán link YouTube vào đây..."
-          className="flex-1 border rounded-lg px-4 py-2 text-sm"
+          className="flex-1 border rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-black transition-colors"
         />
         <button
           onClick={handleSubmit}
           disabled={loading || !url}
-          className="bg-black text-white px-5 py-2 rounded-lg text-sm disabled:opacity-40"
+          className="bg-black text-white px-5 py-2 rounded-lg text-sm disabled:opacity-40 hover:bg-gray-800 transition-colors"
         >
           {loading ? 'Đang tải...' : 'Phân tích'}
         </button>
       </div>
 
-      {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+      {error && (
+        <p className="text-red-500 text-sm mb-4 bg-red-50 px-4 py-2 rounded-lg">
+          {error}
+        </p>
+      )}
 
       {videoId && (
-        <div className="grid grid-cols-2 gap-6 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           <div className="sticky top-4">
             <YouTube
               videoId={videoId}
@@ -153,22 +167,26 @@ export default function ListeningPage() {
                     <button
                       key={i}
                       onClick={() => setSelectedChunk(chunk)}
-                      className="text-left border rounded-xl p-4 hover:border-black transition-colors"
+                      className="text-left border rounded-xl p-4 hover:border-black hover:bg-white/90 hover:shadow-sm transition-all cursor-pointer group"
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-medium text-gray-400">Đoạn {i + 1}</span>
+                        <span className="text-xs font-medium text-gray-400 group-hover:text-gray-700 transition-colors">
+                          Đoạn {i + 1}
+                        </span>
                         <span className="text-xs text-gray-400">
                           {formatTime(chunk.start)} · {Math.round(chunk.duration)}s
                         </span>
                       </div>
-                      <p className="text-sm text-gray-700 line-clamp-2">{chunk.preview}</p>
+                      <p className="text-sm text-gray-700 group-hover:text-gray-900 line-clamp-2 transition-colors">
+                        {chunk.preview}
+                      </p>
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Đoạn đã chọn — dùng ClickableTranscript */}
+            {/* Đoạn đã chọn */}
             {selectedChunk && (
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -177,13 +195,13 @@ export default function ListeningPage() {
                   </p>
                   <button
                     onClick={() => setSelectedChunk(null)}
-                    className="text-xs text-gray-400 hover:text-gray-600"
+                    className="text-xs text-gray-400 hover:text-gray-700 transition-colors"
                   >
                     ← Chọn lại
                   </button>
                 </div>
 
-                <div className="max-h-[50vh] overflow-y-auto mb-4">
+                <div className="max-h-[50vh] overflow-y-auto mb-4 rounded-lg">
                   <ClickableTranscript
                     segments={selectedChunk.segments}
                     activeIndex={chunkActiveIndex}
@@ -192,23 +210,7 @@ export default function ListeningPage() {
                 </div>
 
                 <button
-                  onClick={() => {
-                    const params = new URLSearchParams({
-                      videoId,
-                      start: selectedChunk.start,
-                      duration: selectedChunk.duration,
-                    });
-                    localStorage.setItem('chunk_segments', JSON.stringify(selectedChunk.segments));
-
-                    // Thêm 3 dòng này
-                    sessionStorage.setItem('listening_url', url);
-                    sessionStorage.setItem('listening_videoId', videoId);
-                    sessionStorage.setItem('listening_chunks', JSON.stringify(chunks));
-                    sessionStorage.setItem('listening_segments', JSON.stringify(segments));
-                    sessionStorage.setItem('listening_selectedChunk', JSON.stringify(selectedChunk));
-
-                    router.push(`/exercise?${params.toString()}`);
-                  }}
+                  onClick={handleGoToExercise}
                   className="w-full bg-black text-white py-3 rounded-xl text-sm font-medium hover:bg-gray-800 transition-colors"
                 >
                   Bắt đầu luyện nghe đoạn này →
@@ -218,11 +220,13 @@ export default function ListeningPage() {
 
             {/* Fallback: chưa chia được chunk */}
             {chunks.length === 0 && segments.length > 0 && (
-              <ClickableTranscript
-                segments={segments}
-                activeIndex={activeIndex}
-                onSeek={(t) => playerRef.current?.seekTo(t)}
-              />
+              <div className="max-h-[60vh] overflow-y-auto rounded-lg">
+                <ClickableTranscript
+                  segments={segments}
+                  activeIndex={activeIndex}
+                  onSeek={(t) => playerRef.current?.seekTo(t)}
+                />
+              </div>
             )}
           </div>
         </div>
