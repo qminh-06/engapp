@@ -26,13 +26,14 @@ export default async function Home() {
 
       <div className="flex flex-col gap-4 mt-8">
         {/* card Listening */}
-        <Link href="/listening" className="flex items-center gap-4 p-6 border border-gray-200 rounded-2xl hover:border-gray-400 transition-colors">
+        <Link href="/listening" className="flex items-center gap-4 p-6 border border-gray-200 rounded-2xl hover:border-gray-400 hover:bg-white/90 transition-all group">
           <span className="text-2xl">🎧</span>
           <div>
-            <p className="font-semibold text-gray-900">Listening</p>
-            <p className="text-sm text-gray-400 mt-0.5">Practice with real audio</p>
+            <p className="font-semibold group-hover:text-black transition-colors">Listening</p>
+            <p className="text-sm text-gray-400 mt-0.5 group-hover:text-gray-600 transition-colors">Practice with real audio</p>
           </div>
         </Link>
+
 
         {/* card Speaking */}
         <Link href="/speaking" className="flex items-center gap-4 p-6 border border-gray-200 rounded-2xl hover:border-gray-400 hover:bg-white/90 transition-all group">
