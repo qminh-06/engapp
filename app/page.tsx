@@ -34,14 +34,14 @@ export default async function Home() {
           </div>
         </Link>
 
-        {/* card Speaking — coming soon */}
-        <div className="flex items-center gap-4 p-6 border border-gray-100 rounded-2xl opacity-50 cursor-not-allowed">
+        {/* card Speaking */}
+        <Link href="/speaking" className="flex items-center gap-4 p-6 border border-gray-200 rounded-2xl hover:border-gray-400 hover:bg-white/90 transition-all group">
           <span className="text-2xl">🗣️</span>
           <div>
-            <p className="font-semibold text-gray-400">Speaking</p>
-            <p className="text-sm text-gray-300 mt-0.5">Coming soon</p>
+            <p className="font-semibold group-hover:text-black transition-colors">Speaking</p>
+            <p className="text-sm text-gray-400 mt-0.5 group-hover:text-gray-600 transition-colors">Practice conversation with AI</p>
           </div>
-        </div>
+        </Link>
       </div>
     </main>
   );
