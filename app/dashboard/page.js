@@ -90,6 +90,20 @@ export default async function DashboardPage() {
           </div>
           <span className="text-gray-300 group-hover:text-gray-600 transition-colors">→</span>
         </Link>
+
+        <Link
+          href="/progress"
+          className="flex items-center gap-4 p-5 border rounded-2xl hover:border-black hover:bg-white/90 hover:shadow-sm transition-all group"
+        >
+          <span className="text-2xl">📊</span>
+          <div className="flex-1">
+            <p className="font-medium group-hover:text-black transition-colors">Tiến độ học tập</p>
+            <p className="text-sm text-gray-400 mt-0.5 group-hover:text-gray-600 transition-colors">
+              Xem tiến độ và thống kê
+            </p>
+          </div>
+          <span className="text-gray-300 group-hover:text-gray-600 transition-colors">→</span>
+        </Link>
       </div>
     </div>
   );

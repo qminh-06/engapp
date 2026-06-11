@@ -20,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/dashboard" style={navStyle}>Dashboard</Link>
             <Link href="/listening" style={navStyle}>Luyện nghe</Link>
             <Link href="/vocabulary" style={navStyle}>Từ vựng</Link>
+            <Link href="/progress" style={navStyle}>Tiến độ</Link>
 
             {/* Logout đẩy xuống cuối sidebar */}
             <div style={{ marginTop: 'auto' }}>
