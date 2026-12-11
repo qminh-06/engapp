@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client"; // 1. Đổi dòng import này
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const supabase = createClient();
 export default function Home() {
@@ -41,37 +42,45 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4">
-      <h1 className="text-3xl font-bold">EngApp</h1>
+    <div className="auth-page">
+      <section className="auth-card">
+        <p className="eyebrow">Chào mừng trở lại</p>
+        <h1>Đăng nhập</h1>
+        <p className="auth-description">Tiếp tục hành trình học tiếng Anh của bạn.</p>
 
-      <input
-        className="border p-2 rounded"
-        type="email"
-        placeholder="Email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
+        <div className="auth-form">
+          <label>
+            Email
+            <input
+              type="email"
+              autoComplete="email"
+              placeholder="ban@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
 
-      <input
-        className="border p-2 rounded"
-        type="password"
-        placeholder="Password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
+          <label>
+            Mật khẩu
+            <input
+              type="password"
+              autoComplete="current-password"
+              placeholder="Nhập mật khẩu"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
 
-      <button
-        className="bg-black text-white px-4 py-2 rounded"
-        onClick={signUp}
-      >
-        Sign Up
-      </button>
+          <button type="button" onClick={login}>Đăng nhập</button>
+          <button type="button" className="auth-secondary" onClick={signUp}>
+            Tạo tài khoản mới
+          </button>
+        </div>
 
-      <button
-        className="bg-blue-500 text-white px-4 py-2 rounded"
-        onClick={login}
-      >
-        Login
-      </button>
-
-    </main>
+        <p className="auth-switch">
+          Muốn dùng biểu mẫu đăng ký? <Link href="/register">Tạo tài khoản</Link>
+        </p>
+      </section>
+    </div>
   );
 }

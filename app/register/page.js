@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
 
 export default function Register() {
   const supabase = createClient();
@@ -26,23 +27,45 @@ export default function Register() {
   }
 
   return (
-    <form onSubmit={handleRegister}>
-      <h1>Register</h1>
+    <div className="auth-page">
+      <section className="auth-card">
+        <p className="eyebrow">Bắt đầu từ hôm nay</p>
+        <h1>Tạo tài khoản</h1>
+        <p className="auth-description">Lưu lại tiến độ và xây dựng thói quen học mỗi ngày.</p>
 
-      <input
-        placeholder="Email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
+        <form className="auth-form" onSubmit={handleRegister}>
+          <label>
+            Email
+            <input
+              type="email"
+              autoComplete="email"
+              placeholder="ban@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </label>
 
-      <input
-        type="password"
-        placeholder="Password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
+          <label>
+            Mật khẩu
+            <input
+              type="password"
+              autoComplete="new-password"
+              placeholder="Tạo mật khẩu"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
 
-      <button type="submit">Đăng ký</button>
+          <button type="submit">Đăng ký</button>
+        </form>
 
-      <p>{msg}</p>
-    </form>
+        {msg && <p className="auth-message" role="status">{msg}</p>}
+        <p className="auth-switch">
+          Đã có tài khoản? <Link href="/login">Đăng nhập</Link>
+        </p>
+      </section>
+    </div>
   );
 }

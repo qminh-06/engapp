@@ -14,17 +14,7 @@ export default function LogoutButton() {
   return (
     <button
       onClick={handleLogout}
-      style={{
-        fontSize: 14,
-        padding: '6px 10px',
-        borderRadius: 6,
-        color: '#888',
-        background: 'none',
-        border: 'none',
-        cursor: 'pointer',
-        textAlign: 'left',
-        width: '100%',
-      }}
+      className="logout-button"
     >
       Đăng xuất
     </button>
