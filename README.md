@@ -2,9 +2,6 @@
 
 > Luyện nghe, luyện nói và xây dựng từ vựng qua nội dung YouTube thực tế, với AI làm bạn đồng hành.
 
-**Live demo:** [engapp.vercel.app](https://engapp.vercel.app)  
-**GitHub:** [github.com/qminh-06/engapp](https://github.com/qminh-06/engapp)
-
 ---
 
 ## Tính năng
@@ -171,14 +168,19 @@ Thêm các environment variables vào Vercel Dashboard trước khi deploy lần
 ## Luồng hoạt động chính
 
 ```
+Auth:
+User truy cập app → middleware.js kiểm tra Supabase session
+  → Chưa đăng nhập → redirect /login (hoặc /register)
+  → Đã đăng nhập → truy cập /dashboard, /listening, /speaking, /vocabulary
+
 Listening:
 User paste YouTube URL
   → /api/youtube/transcript → Supadata.ai
-  → mergeShortSegments() + splitIntoChunks()
-  → User chọn đoạn
-  → /api/exercise/generate → Gemini API
-  → /api/lesson/save → Supabase
-  → User làm bài → /api/session/save
+  → splitIntoChunks() chia đoạn 1–3 phút
+  → User chọn đoạn → lưu tạm vào localStorage → chuyển sang /exercise
+  → /api/exercise/generate → Gemini API tạo Gap Fill
+  → /api/lesson/save → Supabase (lessons)
+  → User làm bài → /api/session/save → Supabase (sessions)
 
 Speaking:
 User chọn chủ đề → Warm-up screen
@@ -187,5 +189,16 @@ User chọn chủ đề → Warm-up screen
   → SpeechRecognition ghi âm user
   → Lặp lại đến khi kết thúc
   → /api/speaking/feedback → Gemini phân tích
-  → /api/speaking/save → Supabase
+  → /api/speaking/save → Supabase (speaking_sessions)
+
+Vocabulary:
+User click vào từ trong ClickableTranscript
+  → WordPopup gọi Free Dictionary API lấy nghĩa & phiên âm
+  → User bấm Lưu → /api/vocabulary/save → Supabase (vocabulary)
+  → Trang /vocabulary gọi /api/vocabulary/list → hiển thị & phát âm (SpeechSynthesis)
+
+Progress:
+User vào /progress
+  → /api/progress → truy vấn sessions, speaking_sessions, vocabulary (Supabase)
+  → Tính streak, điểm TB Gap Fill, điểm lưu loát TB & biểu đồ 7 ngày
 ```
