@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Reveal from '@/components/motion/Reveal';
 
 export default function VocabularyPage() {
   const [words, setWords] = useState([]);
@@ -58,11 +59,12 @@ export default function VocabularyPage() {
       )}
 
       {!loading && words.length > 0 && (
+        <Reveal selector=".vocab-item" staggerDelay={60}>
         <div className="flex flex-col gap-3">
           {words.map(w => (
             <div
               key={w.id}
-              className="border border-gray-100 rounded-xl p-4 hover:border-gray-200 transition-colors"
+              className="vocab-item border border-gray-100 rounded-xl p-4 hover:border-gray-200 transition-colors"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1">
@@ -82,7 +84,7 @@ export default function VocabularyPage() {
                   <p className="text-sm text-gray-600 mb-2">{w.meaning}</p>
                   {w.context_sentence && (
                     <p className="text-xs text-gray-400 italic bg-gray-50 rounded-lg px-3 py-2">
-                      "{w.context_sentence}"
+                      &ldquo;{w.context_sentence}&rdquo;
                     </p>
                   )}
                 </div>
@@ -93,6 +95,7 @@ export default function VocabularyPage() {
             </div>
           ))}
         </div>
+        </Reveal>
       )}
     </div>
   );

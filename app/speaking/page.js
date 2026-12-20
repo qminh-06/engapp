@@ -1,6 +1,10 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { animate, easings } from 'animejs';
+import Reveal from '@/components/motion/Reveal';
+import CountUp from '@/components/motion/CountUp';
+import { prefersReducedMotion } from '@/lib/anim';
 
 const TOPICS = [
   { id: 'self', label: 'Bản thân', prompt: 'Tell me about yourself and your daily routine.' },
@@ -20,11 +24,60 @@ export default function SpeakingPage() {
   const [startTime, setStartTime] = useState(null);
   const recognitionRef = useRef(null);
   const messagesEndRef = useRef(null);
+  const messagesRef = useRef(null);
+  const micRef = useRef(null);
   const router = useRouter();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Animate bong bóng tin nhắn mới nhất
+  useEffect(() => {
+    if (!messages.length || !messagesRef.current || prefersReducedMotion()) return;
+    const bubbles = messagesRef.current.querySelectorAll('.msg-bubble');
+    const last = bubbles[bubbles.length - 1];
+    if (!last) return;
+    const fromX = messages[messages.length - 1].role === 'user' ? 14 : -14;
+    animate(last, {
+      opacity: [0, 1],
+      translateY: [12, 0],
+      translateX: [fromX, 0],
+      duration: 380,
+      ease: easings.eases.outQuad,
+    });
+  }, [messages]);
+
+  // Fade-in cho bong bóng "AI đang gõ"
+  useEffect(() => {
+    if (!isAiTyping || !messagesRef.current || prefersReducedMotion()) return;
+    const el = messagesRef.current.querySelector('.typing-bubble');
+    if (el) {
+      animate(el, {
+        opacity: [0, 1],
+        translateY: [10, 0],
+        scale: [0.9, 1],
+        duration: 320,
+        ease: easings.eases.outBack(),
+      });
+    }
+  }, [isAiTyping]);
+
+  // Thở nhẹ cho nút mic khi đang ghi âm
+  useEffect(() => {
+    const el = micRef.current;
+    if (!el || !isRecording || prefersReducedMotion()) return;
+    const anim = animate(el, {
+      scale: [1, 1.06, 1],
+      duration: 750,
+      loop: true,
+      ease: easings.eases.inOutSine,
+    });
+    return () => {
+      anim.cancel();
+      animate(el, { scale: 1, duration: 250, ease: easings.eases.outQuad });
+    };
+  }, [isRecording]);
 
   function speak(text) {
     window.speechSynthesis.cancel();
@@ -154,25 +207,26 @@ export default function SpeakingPage() {
       <h1 className="text-2xl font-semibold mb-2">Luyện nói</h1>
       <p className="text-sm text-gray-400 mb-8">Chọn chủ đề để bắt đầu hội thoại với AI</p>
 
-      <div className="flex flex-col gap-3">
+      <Reveal className="flex flex-col gap-3" selector=".topic-btn" staggerDelay={70}>
         {TOPICS.map(topic => (
           <button
             key={topic.id}
             onClick={() => handleStartTopic(topic)}
-            className="text-left border rounded-xl p-5 hover:border-black hover:bg-white/90 hover:shadow-sm transition-all group"
+            className="topic-btn text-left border rounded-xl p-5 hover:border-black hover:bg-white/90 hover:shadow-sm transition-all group"
           >
             <p className="font-medium group-hover:text-black transition-colors">{topic.label}</p>
             <p className="text-sm text-gray-400 mt-1 group-hover:text-gray-600 transition-colors">{topic.prompt}</p>
           </button>
         ))}
-      </div>
+      </Reveal>
     </div>
   );
 
   // Phase: Warm-up
   if (phase === 'warmup') return (
     <div className="max-w-xl mx-auto p-8">
-      <div className="border rounded-2xl p-8 text-center">
+      <Reveal selector=".warmup-card, .warmup-chip" staggerDelay={60}>
+      <div className="warmup-card border rounded-2xl p-8 text-center">
         <p className="text-xs text-gray-400 uppercase tracking-widest mb-3">Chủ đề</p>
         <h2 className="text-2xl font-semibold mb-4">{selectedTopic.label}</h2>
         <p className="text-sm text-gray-500 mb-8 leading-relaxed">{selectedTopic.prompt}</p>
@@ -181,7 +235,7 @@ export default function SpeakingPage() {
           <p className="text-xs font-medium text-gray-400 mb-2">Gợi ý từ vựng:</p>
           <div className="flex flex-wrap gap-2">
             {getVocabHints(selectedTopic.id).map(word => (
-              <span key={word} className="text-xs bg-white border rounded-lg px-3 py-1 text-gray-600">
+              <span key={word} className="warmup-chip text-xs bg-white border rounded-lg px-3 py-1 text-gray-600">
                 {word}
               </span>
             ))}
@@ -203,6 +257,7 @@ export default function SpeakingPage() {
           </button>
         </div>
       </div>
+      </Reveal>
     </div>
   );
 
@@ -220,10 +275,10 @@ export default function SpeakingPage() {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto flex flex-col gap-3 mb-4">
+      <div ref={messagesRef} className="flex-1 overflow-y-auto flex flex-col gap-3 mb-4">
         {messages.map((msg, i) => (
           <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
+            <div className={`msg-bubble max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
               msg.role === 'user'
                 ? 'bg-black text-white rounded-br-sm'
                 : 'bg-gray-100 text-gray-800 rounded-bl-sm'
@@ -235,7 +290,7 @@ export default function SpeakingPage() {
 
         {isAiTyping && (
           <div className="flex justify-start">
-            <div className="bg-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm">
+            <div className="typing-bubble bg-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm">
               <div className="flex gap-1">
                 <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                 <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
@@ -250,14 +305,15 @@ export default function SpeakingPage() {
       {/* Mic button */}
       <div className="flex flex-col items-center gap-2">
         <button
+          ref={micRef}
           onMouseDown={startRecording}
           onMouseUp={stopRecording}
           onTouchStart={startRecording}
           onTouchEnd={stopRecording}
           disabled={isAiTyping}
-          className={`w-16 h-16 rounded-full flex items-center justify-center transition-all ${
+          className={`w-16 h-16 rounded-full flex items-center justify-center transition-colors ${
             isRecording
-              ? 'bg-red-500 scale-110 shadow-lg'
+              ? 'mic-live bg-red-500 shadow-lg'
               : isAiTyping
               ? 'bg-gray-200 cursor-not-allowed'
               : 'bg-black hover:bg-gray-800'
@@ -290,29 +346,30 @@ export default function SpeakingPage() {
       )}
 
       {feedback && (
-        <div className="flex flex-col gap-4">
+        <Reveal className="flex flex-col gap-4" selector=".feedback-card" staggerDelay={80}>
+
           {/* Score */}
-          <div className="border rounded-2xl p-6 text-center">
+          <div className="feedback-card border rounded-2xl p-6 text-center">
             <p className="text-xs text-gray-400 mb-1">Điểm lưu loát</p>
-            <p className="text-5xl font-semibold mb-1">{feedback.fluency_score}<span className="text-2xl text-gray-300">/10</span></p>
+            <p className="text-5xl font-semibold mb-1"><CountUp value={feedback.fluency_score} /><span className="text-2xl text-gray-300">/10</span></p>
             <p className="text-sm text-gray-400">{selectedTopic.label}</p>
           </div>
 
           {/* Good point */}
-          <div className="border border-green-100 bg-green-50 rounded-xl p-4">
+          <div className="feedback-card border border-green-100 bg-green-50 rounded-xl p-4">
             <p className="text-xs font-medium text-green-600 mb-1">✓ Điểm tốt</p>
             <p className="text-sm text-green-800">{feedback.good_point}</p>
           </div>
 
           {/* Improve point */}
-          <div className="border border-amber-100 bg-amber-50 rounded-xl p-4">
+          <div className="feedback-card border border-amber-100 bg-amber-50 rounded-xl p-4">
             <p className="text-xs font-medium text-amber-600 mb-1">→ Cần cải thiện</p>
             <p className="text-sm text-amber-800">{feedback.improve_point}</p>
           </div>
 
           {/* Vocab highlights */}
           {feedback.vocabulary_highlights?.length > 0 && (
-            <div className="border rounded-xl p-4">
+            <div className="feedback-card border rounded-xl p-4">
               <p className="text-xs font-medium text-gray-400 mb-3">Từ vựng đã dùng tốt</p>
               <div className="flex flex-wrap gap-2">
                 {feedback.vocabulary_highlights.map(word => (
@@ -338,7 +395,7 @@ export default function SpeakingPage() {
               Về Dashboard
             </button>
           </div>
-        </div>
+        </Reveal>
       )}
     </div>
   );
