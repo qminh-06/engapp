@@ -19,14 +19,6 @@ function ExerciseContent() {
   const [error, setError] = useState('');
   const [lessonId, setLessonId] = useState(null);
 
-  useEffect(() => {
-    const stored = localStorage.getItem('chunk_segments');
-    if (!stored) { setError('Không tìm thấy transcript'); setLoading(false); return; }
-    const segs = JSON.parse(stored);
-    setSegments(segs);
-    generateExercise(segs);
-  }, []);
-
   async function generateExercise(segs) {
     setLoading(true);
 
@@ -52,6 +44,17 @@ function ExerciseContent() {
 
     setLoading(false);
   }
+
+  useEffect(() => {
+    queueMicrotask(async () => {
+      const stored = localStorage.getItem('chunk_segments');
+      if (!stored) { setError('Không tìm thấy transcript'); setLoading(false); return; }
+      const segs = JSON.parse(stored);
+      setSegments(segs);
+      await generateExercise(segs);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="max-w-3xl mx-auto p-8">

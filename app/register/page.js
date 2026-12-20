@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
+import { popIn } from "@/lib/anim";
 
 export default function Register() {
   const supabase = createClient();
@@ -10,9 +11,15 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
+  const cardRef = useRef(null);
+
+  useLayoutEffect(() => {
+    popIn(cardRef.current, { fromY: 28, scale: 0.94 });
+  }, []);
 
   async function handleRegister(e) {
     e.preventDefault();
+    setMsg("");
 
     const { error } = await supabase.auth.signUp({
       email,
@@ -28,7 +35,7 @@ export default function Register() {
 
   return (
     <div className="auth-page">
-      <section className="auth-card">
+      <section className="auth-card" ref={cardRef}>
         <p className="eyebrow">Bắt đầu từ hôm nay</p>
         <h1>Tạo tài khoản</h1>
         <p className="auth-description">Lưu lại tiến độ và xây dựng thói quen học mỗi ngày.</p>

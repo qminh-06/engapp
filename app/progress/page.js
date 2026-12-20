@@ -1,18 +1,37 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { animate, stagger, easings } from 'animejs';
+import Reveal from '@/components/motion/Reveal';
+import CountUp from '@/components/motion/CountUp';
+import { prefersReducedMotion } from '@/lib/anim';
 
 export default function ProgressPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const router = useRouter();
+  const chartRef = useRef(null);
 
   useEffect(() => {
     fetch('/api/progress')
       .then(r => r.json())
       .then(d => { setData(d); setLoading(false); });
   }, []);
+
+  useEffect(() => {
+    if (!data || !chartRef.current || prefersReducedMotion()) return;
+    animate(chartRef.current, {
+      opacity: [0, 1],
+      translateY: [20, 0],
+      duration: 600,
+      ease: easings.eases.outExpo,
+    });
+    animate(chartRef.current.querySelectorAll('.chart-bar'), {
+      scaleY: [0, 1],
+      duration: 750,
+      delay: stagger(70),
+      ease: easings.eases.outExpo,
+    });
+  }, [data]);
 
   if (loading) return (
     <div className="flex items-center justify-center py-24">
@@ -27,13 +46,13 @@ export default function ProgressPage() {
       <h1 className="text-2xl font-semibold mb-8">Tiến độ học</h1>
 
       {/* Streak + Stats */}
-      <div className="grid grid-cols-2 gap-4 mb-8">
+      <Reveal className="grid grid-cols-2 gap-4 mb-8" staggerDelay={90}>
 
         {/* Streak */}
         <div className="col-span-2 border rounded-2xl p-6 flex items-center gap-5">
           <div className="text-5xl">🔥</div>
           <div>
-            <p className="text-4xl font-semibold">{data.streak} <span className="text-lg font-normal text-gray-400">ngày</span></p>
+            <p className="text-4xl font-semibold"><CountUp value={data.streak} /> <span className="text-lg font-normal text-gray-400">ngày</span></p>
             <p className="text-sm text-gray-400 mt-0.5">
               {data.streak === 0
                 ? 'Học hôm nay để bắt đầu streak!'
@@ -48,7 +67,7 @@ export default function ProgressPage() {
         <div className="border rounded-2xl p-5">
           <p className="text-xs text-gray-400 mb-1">Điểm Gap Fill TB</p>
           <p className="text-3xl font-semibold">
-            {data.avgScore !== null ? `${data.avgScore}%` : '—'}
+            {data.avgScore !== null ? <CountUp value={data.avgScore} suffix="%" /> : '—'}
           </p>
           <p className="text-xs text-gray-400 mt-1">{data.totalListening} bài đã làm</p>
         </div>
@@ -57,7 +76,7 @@ export default function ProgressPage() {
         <div className="border rounded-2xl p-5">
           <p className="text-xs text-gray-400 mb-1">Điểm lưu loát TB</p>
           <p className="text-3xl font-semibold">
-            {data.avgFluency !== null ? `${data.avgFluency}/10` : '—'}
+            {data.avgFluency !== null ? <CountUp value={data.avgFluency} suffix="/10" /> : '—'}
           </p>
           <p className="text-xs text-gray-400 mt-1">{data.totalSpeaking} buổi nói</p>
         </div>
@@ -66,7 +85,7 @@ export default function ProgressPage() {
         <div className="col-span-2 border rounded-2xl p-5 flex items-center justify-between">
           <div>
             <p className="text-xs text-gray-400 mb-1">Từ vựng đã lưu</p>
-            <p className="text-3xl font-semibold">{data.vocabCount}</p>
+            <p className="text-3xl font-semibold"><CountUp value={data.vocabCount} /></p>
           </div>
           <Link
             href="/vocabulary"
@@ -75,10 +94,10 @@ export default function ProgressPage() {
             Xem tất cả →
           </Link>
         </div>
-      </div>
+      </Reveal>
 
       {/* Biểu đồ 7 ngày */}
-      <div className="border rounded-2xl p-6">
+      <div ref={chartRef} className="border rounded-2xl p-6">
         <p className="text-sm font-medium mb-6">Hoạt động 7 ngày qua</p>
 
         <div className="flex items-end justify-between gap-2 h-32 mb-3">
@@ -98,7 +117,7 @@ export default function ProgressPage() {
                   {/* Bar */}
                   <div
                     style={{ height: `${heightPct}%` }}
-                    className={`w-full rounded-lg transition-all ${
+                    className={`chart-bar w-full rounded-lg ${
                       total === 0
                         ? 'bg-gray-100'
                         : isToday

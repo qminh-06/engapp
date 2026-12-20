@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import YouTube from 'react-youtube';
 import { splitIntoChunks } from '@/lib/splitSegments';
 import ClickableTranscript from '@/components/ClickableTranscript';
+import Reveal from '@/components/motion/Reveal';
+import { revealIn } from '@/lib/anim';
 
 export default function ListeningPage() {
   const [url, setUrl] = useState('');
@@ -17,16 +19,25 @@ export default function ListeningPage() {
   const router = useRouter();
   const [chunks, setChunks] = useState([]);
   const [selectedChunk, setSelectedChunk] = useState(null);
+  const chunksRef = useRef(null);
+
+  useEffect(() => {
+    if (chunks.length > 0) {
+      revealIn(chunksRef.current, { selector: '.chunk-item', y: 16, staggerDelay: 70 });
+    }
+  }, [chunks]);
 
   useEffect(() => {
     const savedVideoId = sessionStorage.getItem('listening_videoId');
     if (!savedVideoId) return;
 
-    setUrl(sessionStorage.getItem('listening_url') || '');
-    setVideoId(savedVideoId);
-    setChunks(JSON.parse(sessionStorage.getItem('listening_chunks') || '[]'));
-    setSegments(JSON.parse(sessionStorage.getItem('listening_segments') || '[]'));
-    setSelectedChunk(JSON.parse(sessionStorage.getItem('listening_selectedChunk') || 'null'));
+    queueMicrotask(() => {
+      setUrl(sessionStorage.getItem('listening_url') || '');
+      setVideoId(savedVideoId);
+      setChunks(JSON.parse(sessionStorage.getItem('listening_chunks') || '[]'));
+      setSegments(JSON.parse(sessionStorage.getItem('listening_segments') || '[]'));
+      setSelectedChunk(JSON.parse(sessionStorage.getItem('listening_selectedChunk') || 'null'));
+    });
 
     sessionStorage.removeItem('listening_url');
     sessionStorage.removeItem('listening_videoId');
@@ -143,6 +154,7 @@ export default function ListeningPage() {
       )}
 
       {videoId && (
+        <Reveal y={18} duration={550}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           <div className="sticky top-4">
             <YouTube
@@ -162,12 +174,12 @@ export default function ListeningPage() {
             {chunks.length > 0 && !selectedChunk && (
               <div>
                 <p className="text-sm text-gray-500 mb-3">Chọn 1 đoạn để luyện nghe:</p>
-                <div className="flex flex-col gap-3">
+                <div ref={chunksRef} className="flex flex-col gap-3">
                   {chunks.map((chunk, i) => (
                     <button
                       key={i}
                       onClick={() => setSelectedChunk(chunk)}
-                      className="text-left border rounded-xl p-4 hover:border-black hover:bg-white/90 hover:shadow-sm transition-all cursor-pointer group"
+                      className="chunk-item text-left border rounded-xl p-4 hover:border-black hover:bg-white/90 hover:shadow-sm transition-all cursor-pointer group"
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-medium text-gray-400 group-hover:text-gray-700 transition-colors">
@@ -188,6 +200,7 @@ export default function ListeningPage() {
 
             {/* Đoạn đã chọn */}
             {selectedChunk && (
+              <Reveal y={14} duration={500}>
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-sm font-medium">
@@ -216,6 +229,7 @@ export default function ListeningPage() {
                   Bắt đầu luyện nghe đoạn này →
                 </button>
               </div>
+              </Reveal>
             )}
 
             {/* Fallback: chưa chia được chunk */}
@@ -230,6 +244,7 @@ export default function ListeningPage() {
             )}
           </div>
         </div>
+        </Reveal>
       )}
     </div>
   );

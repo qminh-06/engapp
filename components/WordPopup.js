@@ -1,7 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
+import { animate } from 'animejs';
+import { popIn, prefersReducedMotion } from '@/lib/anim';
 
 export default function WordPopup({ word, context, onClose }) {
+  const popupRef = useRef(null);
+  const backdropRef = useRef(null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
@@ -29,6 +33,13 @@ export default function WordPopup({ word, context, onClose }) {
       });
   }, [word]);
 
+  useLayoutEffect(() => {
+    popIn(popupRef.current, { fromY: 30, scale: 0.9 });
+    if (backdropRef.current && !prefersReducedMotion()) {
+      animate(backdropRef.current, { opacity: [0, 1], duration: 250 });
+    }
+  }, []);
+
   async function handleSave() {
     if (!data || saving) return;
     setSaving(true);
@@ -53,12 +64,13 @@ export default function WordPopup({ word, context, onClose }) {
     <>
       {/* Backdrop */}
       <div
+        ref={backdropRef}
         className="fixed inset-0 z-40"
         onClick={onClose}
       />
 
       {/* Popup */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-80 bg-white border border-gray-200 rounded-2xl shadow-lg p-4">
+      <div ref={popupRef} className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-80 bg-white border border-gray-200 rounded-2xl shadow-lg p-4">
         <div className="flex items-start justify-between mb-3">
           <div>
             <p className="font-semibold text-gray-900">{word}</p>
@@ -85,7 +97,7 @@ export default function WordPopup({ word, context, onClose }) {
 
             {context && (
               <p className="text-xs text-gray-400 bg-gray-50 rounded-lg px-3 py-2 mb-3 italic">
-                "{context}"
+                &ldquo;{context}&rdquo;
               </p>
             )}
 

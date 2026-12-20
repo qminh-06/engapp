@@ -1,10 +1,14 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef, useLayoutEffect, useEffect } from 'react';
+import { animate, stagger, easings } from 'animejs';
+import { shake, prefersReducedMotion } from '@/lib/anim';
 
 export default function GapFill({ exercise, lessonId, onComplete }) {
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [score, setScore] = useState(null);
+  const listRef = useRef(null);
+  const resultRef = useRef(null);
 
   const blanks = exercise.sentences
     .map((s, i) => ({ ...s, sentenceIdx: i }))
@@ -12,6 +16,50 @@ export default function GapFill({ exercise, lessonId, onComplete }) {
 
   const blankIndexMap = {};
   blanks.forEach((b, i) => { blankIndexMap[b.sentenceIdx] = i; });
+
+  useLayoutEffect(() => {
+    const root = listRef.current;
+    if (!root || prefersReducedMotion()) return;
+    animate(root.querySelectorAll('.gap-sentence'), {
+      opacity: [0, 1],
+      translateY: [18, 0],
+      duration: 500,
+      delay: stagger(55),
+      ease: easings.eases.outExpo,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!submitted || !listRef.current || prefersReducedMotion()) return;
+    const inputs = Array.from(listRef.current.querySelectorAll('.gap-input'));
+    inputs.forEach((input, i) => {
+      const blank = blanks[i];
+      if (!blank) return;
+      const userAns = (answers[i] || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const ok = userAns === blank.answer.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (ok) {
+        animate(input, {
+          scale: [1, 1.12, 1],
+          duration: 500,
+          delay: i * 60,
+          ease: easings.eases.outBack(),
+        });
+      } else {
+        shake(input);
+      }
+    });
+    if (resultRef.current) {
+      animate(resultRef.current, {
+        opacity: [0, 1],
+        translateY: [16, 0],
+        scale: [0.96, 1],
+        duration: 500,
+        delay: 300,
+        ease: easings.eases.outBack(),
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitted]);
 
   function handleChange(blankIdx, value) {
     setAnswers(prev => ({ ...prev, [blankIdx]: value }));
@@ -47,11 +95,11 @@ export default function GapFill({ exercise, lessonId, onComplete }) {
 
   return (
     <div>
-      <div className="flex flex-col gap-3 mb-8">
+      <div ref={listRef} className="flex flex-col gap-3 mb-8">
         {exercise.sentences.map((sentence, i) => {
           if (sentence.answer === null) {
             return (
-              <p key={i} className="text-sm text-gray-600 leading-relaxed">
+              <p key={i} className="gap-sentence text-sm text-gray-600 leading-relaxed">
                 {sentence.before}
               </p>
             );
@@ -61,7 +109,7 @@ export default function GapFill({ exercise, lessonId, onComplete }) {
           const status = getStatus(blankIdx);
 
           return (
-            <p key={i} className="text-sm text-gray-800 leading-relaxed">
+            <p key={i} className="gap-sentence text-sm text-gray-800 leading-relaxed">
               {sentence.before}{' '}
               <span className="inline-flex flex-col items-start">
                 <input
@@ -70,7 +118,7 @@ export default function GapFill({ exercise, lessonId, onComplete }) {
                   value={answers[blankIdx] || ''}
                   onChange={e => handleChange(blankIdx, e.target.value)}
                   style={{ width: `${Math.max(sentence.answer.length * 10, 60)}px` }}
-                  className={`border-b-2 outline-none text-sm px-1 bg-transparent transition-colors ${
+                  className={`gap-input border-b-2 outline-none text-sm px-1 bg-transparent transition-colors ${
                     status === 'correct'
                       ? 'border-green-500 text-green-700'
                       : status === 'wrong'
@@ -99,7 +147,7 @@ export default function GapFill({ exercise, lessonId, onComplete }) {
           Kiểm tra ({Object.keys(answers).length}/{blanks.length} đã điền)
         </button>
       ) : (
-        <div className="border rounded-xl p-5 text-center">
+        <div ref={resultRef} className="border rounded-xl p-5 text-center">
           <p className="text-3xl font-semibold mb-1">{score}/{blanks.length}</p>
           <p className="text-sm text-gray-400 mb-4">
             {score === blanks.length ? 'Hoàn hảo! 🎯'
